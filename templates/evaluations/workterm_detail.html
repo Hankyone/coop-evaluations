@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">{{ workterm.get_season_display }} {{ workterm.year }}</p>
+    <h1>{{ workterm.student.full_name }}</h1>
+    <p>{{ workterm.job_title }}{% if workterm.team %}, {{ workterm.team }}{% endif %}</p>
+  </div>
+  {% if is_vp %}<a class="button" href="{% url 'workterm_edit' workterm.pk %}">Manage assignment</a>{% endif %}
+</section>
+
+<section class="grid two">
+  <div class="panel">
+    <h2>Relationships</h2>
+    <dl>
+      <dt>Primary manager</dt><dd>{{ workterm.primary_manager.get_full_name|default:workterm.primary_manager.username }}</dd>
+      <dt>Organization</dt><dd>{{ workterm.organization }}</dd>
+    </dl>
+  </div>
+  <div class="panel">
+    <h2>Evaluations</h2>
+    <div class="stack">
+      {% for evaluation in workterm.evaluations.all %}
+        <a class="row-link" href="{{ evaluation.get_absolute_url }}">
+          <span>{{ evaluation.get_kind_display }}</span>
+          <strong>{{ evaluation.get_status_display }}</strong>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">VP review</p>
+    <h1>Evaluations to check</h1>
+  </div>
+</section>
+<section class="panel">
+  <table>
+    <thead><tr><th>Student</th><th>Evaluation</th><th>Manager</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for evaluation in evaluations %}
+        <tr>
+          <td>{{ evaluation.work_term.student.full_name }}</td>
+          <td>{{ evaluation.get_kind_display }}</td>
+          <td>{{ evaluation.work_term.primary_manager.get_full_name|default:evaluation.work_term.primary_manager.username }}</td>
+          <td><span class="status {{ evaluation.status }}">{{ evaluation.get_status_display }}</span></td>
+          <td><a href="{% url 'export_detail' evaluation.pk %}">Review and copy</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">No evaluations ready for export.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

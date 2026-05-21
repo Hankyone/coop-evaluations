@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">VP assignment</p>
+    <h1>{% if workterm %}{{ workterm.student.full_name }}{% else %}New work term{% endif %}</h1>
+  </div>
+</section>
+<form method="post" class="panel form-grid">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="primary" type="submit">Save assignment</button>
+</form>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Signed in as {{ user.username }}</p>
+    <h1>Quality. Control. Consistency.</h1>
+    <p class="lede">UW co-op evaluations with relationship-aware access and a full review trail.</p>
+  </div>
+  <div class="metrics">
+    <div><strong>{{ workterms|length }}</strong><span>Work terms</span></div>
+    <div><strong>{{ open_count }}</strong><span>Open evaluations</span></div>
+    <div><strong>{{ ready_count }}</strong><span>VP review</span></div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="section-head">
+    <h2>Assigned students</h2>
+    {% if is_vp %}
+      <div class="actions">
+        <a class="button" href="{% url 'workterm_create' %}">New work term</a>
+        <a class="button" href="{% url 'export_queue' %}">Open export queue</a>
+      </div>
+    {% endif %}
+  </div>
+  <table>
+    <thead>
+      <tr><th>Student</th><th>Role</th><th>Manager</th><th>Evaluations</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for workterm in workterms %}
+        <tr>
+          <td>{{ workterm.student.full_name }}</td>
+          <td>{{ workterm.job_title }}{% if workterm.team %}<span class="muted">, {{ workterm.team }}</span>{% endif %}</td>
+          <td>{{ workterm.primary_manager.get_full_name|default:workterm.primary_manager.username }}</td>
+          <td>
+            {% for evaluation in workterm.evaluations.all %}
+              <a class="status {{ evaluation.status }}" href="{{ evaluation.get_absolute_url }}">{{ evaluation.get_kind_display }}: {{ evaluation.get_status_display }}</a>
+            {% endfor %}
+          </td>
+          <td><a href="{{ workterm.get_absolute_url }}">Open</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">No assigned students yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

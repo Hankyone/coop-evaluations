@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">VP review and UW copy</p>
+    <h1>{{ evaluation.work_term.student.full_name }}</h1>
+    <p class="lede">{{ evaluation.work_term.job_title }}{% if evaluation.work_term.team %}, {{ evaluation.work_term.team }}{% endif %}</p>
+  </div>
+  <div class="actions">
+    <a class="button" href="{% url 'export_json' evaluation.pk %}">Export one.json</a>
+    <form method="post">
+      {% csrf_token %}
+      <button class="primary" type="submit">Approve and mark exported</button>
+    </form>
+  </div>
+</section>
+
+<section class="review-summary">
+  <div>
+    <span class="eyebrow">Manager</span>
+    <strong>{{ evaluation.work_term.primary_manager.get_full_name|default:evaluation.work_term.primary_manager.username }}</strong>
+  </div>
+  <div>
+    <span class="eyebrow">Evaluation</span>
+    <strong>{{ evaluation.get_kind_display }}</strong>
+  </div>
+  <div>
+    <span class="eyebrow">Status</span>
+    <strong>{{ evaluation.get_status_display }}</strong>
+  </div>
+  <div>
+    <span class="eyebrow">Overall</span>
+    <strong>{{ evaluation.get_overall_rating_display|default:"Not selected" }}</strong>
+  </div>
+</section>
+
+<section class="review-grid">
+  <div class="panel review-panel">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Student and term</p>
+        <h2>Context</h2>
+      </div>
+    </div>
+    <div class="copy-stack">
+      <div class="copy-row compact"><span>Student name</span><pre id="student-name">{{ evaluation.work_term.student.full_name }}</pre><button data-copy-target="#student-name">Copy</button></div>
+      <div class="copy-row compact"><span>Organization</span><pre id="organization">{{ evaluation.work_term.organization }}</pre><button data-copy-target="#organization">Copy</button></div>
+      <div class="copy-row compact"><span>Job title</span><pre id="job-title">{{ evaluation.work_term.job_title }}</pre><button data-copy-target="#job-title">Copy</button></div>
+    </div>
+  </div>
+
+  <div class="panel review-panel">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Narrative</p>
+        <h2>Written feedback</h2>
+      </div>
+    </div>
+    <div class="copy-stack">
+      <div class="copy-row"><span>Top strengths</span><pre id="strengths">{{ evaluation.strengths|join:", " }}</pre><button data-copy-target="#strengths">Copy</button></div>
+      <div class="copy-row"><span>Strength comments</span><pre id="strength-comments">{{ evaluation.strength_comments }}</pre><button data-copy-target="#strength-comments">Copy</button></div>
+      <div class="copy-row"><span>Development areas</span><pre id="development">{{ evaluation.development_areas|join:", " }}</pre><button data-copy-target="#development">Copy</button></div>
+      <div class="copy-row"><span>Development comments</span><pre id="development-comments">{{ evaluation.development_comments }}</pre><button data-copy-target="#development-comments">Copy</button></div>
+      <div class="copy-row"><span>Supervisor comments</span><pre id="supervisor-comments">{{ evaluation.supervisor_comments }}</pre><button data-copy-target="#supervisor-comments">Copy</button></div>
+      <div class="copy-row"><span>Recommendations</span><pre id="recommendations">{{ evaluation.supervisor_recommendations }}</pre><button data-copy-target="#recommendations">Copy</button></div>
+    </div>
+  </div>
+
+  <div class="panel review-panel">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Ratings</p>
+        <h2>Competency review</h2>
+      </div>
+    </div>
+    {% for group in rating_groups %}
+      <div class="rating-review-group">
+        <h3>{{ group.name }}</h3>
+        <div class="rating-review-list">
+          {% for key, label, value in group.items %}
+            <div class="rating-review-row">
+              <span>{{ label }}</span>
+              <strong id="rating-{{ key }}">{{ value }}</strong>
+              <button data-copy-target="#rating-{{ key }}">Copy</button>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="panel review-panel">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Completion</p>
+        <h2>Student review and return</h2>
+      </div>
+    </div>
+    <div class="copy-stack">
+      <div class="copy-row compact"><span>Overall rating</span><pre id="overall">{{ evaluation.get_overall_rating_display }}</pre><button data-copy-target="#overall">Copy</button></div>
+      <div class="copy-row compact"><span>Reviewed with student</span><pre id="reviewed">{{ evaluation.reviewed_with_student|yesno:"Yes,No" }}</pre><button data-copy-target="#reviewed">Copy</button></div>
+      <div class="copy-row"><span>Student comments</span><pre id="student-comments">{{ evaluation.student_comments }}</pre><button data-copy-target="#student-comments">Copy</button></div>
+      <div class="copy-row compact"><span>Return next term</span><pre id="return">{{ evaluation.wants_student_return }}</pre><button data-copy-target="#return">Copy</button></div>
+      <div class="copy-row compact"><span>Offered re-employment</span><pre id="offered">{{ evaluation.offered_reemployment }}</pre><button data-copy-target="#offered">Copy</button></div>
+      <div class="copy-row compact"><span>Student response</span><pre id="response">{{ evaluation.student_response }}</pre><button data-copy-target="#response">Copy</button></div>
+      <div class="copy-row compact"><span>Return dates</span><pre id="dates">{{ evaluation.return_work_term_dates }}</pre><button data-copy-target="#dates">Copy</button></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

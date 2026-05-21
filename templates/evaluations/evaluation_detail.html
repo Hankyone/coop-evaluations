@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">{{ evaluation.work_term.student.full_name }}</p>
+    <h1>{{ evaluation.get_kind_display }} evaluation</h1>
+    <p>Status: <strong>{{ evaluation.get_status_display }}</strong></p>
+  </div>
+  <div class="actions">
+    {% if can_edit_final %}<a class="button primary" href="{% url 'final_evaluation' evaluation.pk %}">Compose final</a>{% endif %}
+    {% if can_export and evaluation.status == 'ready_for_admin' %}<a class="button" href="{% url 'export_detail' evaluation.pk %}">VP review</a>{% endif %}
+  </div>
+</section>
+
+<section class="grid two">
+  <div class="panel">
+    <h2>Manager ownership</h2>
+    <dl>
+      <dt>Manager</dt><dd>{{ evaluation.work_term.primary_manager.get_full_name|default:evaluation.work_term.primary_manager.username }}</dd>
+      <dt>Student</dt><dd>{{ evaluation.work_term.student.full_name }}</dd>
+      <dt>Role</dt><dd>{{ evaluation.work_term.job_title }}</dd>
+    </dl>
+  </div>
+  <div class="panel">
+    <h2>Final summary</h2>
+    <dl>
+      <dt>Overall rating</dt><dd>{{ evaluation.get_overall_rating_display|default:"Not selected" }}</dd>
+      <dt>Strengths</dt><dd>{{ evaluation.strengths|join:", "|default:"Not selected" }}</dd>
+      <dt>Development areas</dt><dd>{{ evaluation.development_areas|join:", "|default:"Not selected" }}</dd>
+      <dt>Reviewed with student</dt><dd>{{ evaluation.reviewed_with_student|yesno:"Yes,No" }}</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Activity</h2>
+  <ol class="timeline">
+    {% for event in evaluation.activity.all %}
+      <li><span>{{ event.created_at|date:"M j, g:i a" }}</span>{{ event.action }}{% if event.actor %} by {{ event.actor.username }}{% endif %}</li>
+    {% empty %}
+      <li>No activity yet.</li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

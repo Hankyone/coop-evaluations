@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% load eval_extras %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">{{ evaluation.work_term.student.full_name }}</p>
+    <h1>Manager feedback</h1>
+    <p class="lede">{{ evaluation.work_term.job_title }}{% if evaluation.work_term.team %}, {{ evaluation.work_term.team }}{% endif %}</p>
+  </div>
+</section>
+
+<form method="post" class="form-workspace">
+  {% csrf_token %}
+  <aside class="review-rail">
+    <div class="rail-block">
+      <span class="eyebrow">Student</span>
+      <strong>{{ evaluation.work_term.student.full_name }}</strong>
+      <span>{{ evaluation.work_term.get_season_display }} {{ evaluation.work_term.year }}</span>
+    </div>
+    <div class="rail-block">
+      <span class="eyebrow">Manager</span>
+      <strong>{{ evaluation.work_term.primary_manager.get_full_name|default:evaluation.work_term.primary_manager.username }}</strong>
+      <span>{{ evaluation.get_kind_display }} evaluation</span>
+    </div>
+    <div class="rail-block">
+      <span class="eyebrow">Status</span>
+      <strong>{{ evaluation.get_status_display }}</strong>
+      <span>VP checks this before UW export.</span>
+    </div>
+    <div class="rail-actions">
+      <button class="button" name="action" value="save" type="submit">Save draft</button>
+      <button class="primary" name="action" value="ready" type="submit">Submit for VP review</button>
+    </div>
+  </aside>
+
+  <div class="review-main">
+    <section class="panel review-panel">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">UW ratings</p>
+          <h2>Competency assessment</h2>
+        </div>
+        <span class="status">{{ evaluation.get_kind_display }}</span>
+      </div>
+      {% for group, items in groups.items %}
+        <div class="competency-group">
+          <h3>{{ group }}</h3>
+          <div class="rating-list">
+            {% for key, label in items %}
+              <label>
+                <span>{{ label }}</span>
+                {% with field_name="final_rating_"|add:key %}{{ form|form_field:field_name }}{% endwith %}
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    </section>
+
+    <section class="panel review-panel">
+      <div>
+        <p class="eyebrow">Signal</p>
+        <h2>Strengths and growth areas</h2>
+      </div>
+      <div class="form-section">
+        <label class="field-label">{{ form.strengths.label }}</label>
+        <div class="choice-grid">{{ form.strengths }}</div>
+        <div class="field">
+          {{ form.strength_comments.label_tag }}
+          {{ form.strength_comments }}
+          {{ form.strength_comments.errors }}
+        </div>
+      </div>
+      <div class="form-section">
+        <label class="field-label">{{ form.development_areas.label }}</label>
+        <div class="choice-grid">{{ form.development_areas }}</div>
+        <div class="field">
+          {{ form.development_comments.label_tag }}
+          {{ form.development_comments }}
+          {{ form.development_comments.errors }}
+        </div>
+      </div>
+    </section>
+
+    <section class="panel review-panel">
+      <div>
+        <p class="eyebrow">Narrative</p>
+        <h2>Final feedback</h2>
+      </div>
+      <div class="form-split">
+        <div class="field">
+          {{ form.overall_rating.label_tag }}
+          {{ form.overall_rating }}
+          {{ form.overall_rating.errors }}
+        </div>
+        <div class="field check-field">
+          {{ form.reviewed_with_student }}
+          {{ form.reviewed_with_student.label_tag }}
+          {{ form.reviewed_with_student.errors }}
+        </div>
+      </div>
+      <div class="field">
+        {{ form.supervisor_comments.label_tag }}
+        {{ form.supervisor_comments }}
+        {{ form.supervisor_comments.errors }}
+      </div>
+      <div class="field">
+        {{ form.supervisor_recommendations.label_tag }}
+        {{ form.supervisor_recommendations }}
+        {{ form.supervisor_recommendations.errors }}
+      </div>
+      <div class="field">
+        {{ form.student_comments.label_tag }}
+        {{ form.student_comments }}
+        {{ form.student_comments.errors }}
+      </div>
+    </section>
+
+    <section class="panel review-panel">
+      <div>
+        <p class="eyebrow">Next term</p>
+        <h2>Return decision</h2>
+      </div>
+      <div class="form-split three">
+        <div class="field">
+          {{ form.wants_student_return.label_tag }}
+          {{ form.wants_student_return }}
+          {{ form.wants_student_return.errors }}
+        </div>
+        <div class="field">
+          {{ form.offered_reemployment.label_tag }}
+          {{ form.offered_reemployment }}
+          {{ form.offered_reemployment.errors }}
+        </div>
+        <div class="field">
+          {{ form.student_response.label_tag }}
+          {{ form.student_response }}
+          {{ form.student_response.errors }}
+        </div>
+      </div>
+      <div class="field">
+        {{ form.return_work_term_dates.label_tag }}
+        {{ form.return_work_term_dates }}
+        {{ form.return_work_term_dates.errors }}
+      </div>
+      <div class="actions bottom-actions">
+        <button class="button" name="action" value="save" type="submit">Save draft</button>
+        <button class="primary" name="action" value="ready" type="submit">Submit for VP review</button>
+      </div>
+    </section>
+  </div>
+</form>
+{% endblock %}

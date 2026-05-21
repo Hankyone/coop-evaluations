@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "uw-coop-evaluations",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-05-21",
+  "account_id": "4a377cb358c1a2302fffe682bf781499",
+  "routes": [
+    {
+      "pattern": "8090demo.anouar.ca",
+      "custom_domain": true
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+  "vars": {
+    "SESSION_SECRET": "replace-this-demo-secret-before-sharing-broadly"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "uw-coop-evaluations",
+      "database_id": "23b76d3f-d8f8-4ece-8c38-6a0e9ef454d2"
+    }
+  ]
+}
